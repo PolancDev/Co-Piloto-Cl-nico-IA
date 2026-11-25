@@ -1,0 +1,54 @@
+# Entornos virtuales y cachés de Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.pyright/
+.hypothesis/
+.tox/
+.nox/
+
+# Cobertura y artefactos de empaquetado
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+*.egg-info/
+pip-wheel-metadata/
+build/
+dist/
+
+# Configuración local y secretos
+.env
+.env.*
+!.env.example
+
+# Datos y resultados locales; no ignorar fixtures sintéticos por defecto
+data/local/
+data/private/
+data/runtime/
+exports/
+logs/
+*.log
+*.db
+*.sqlite
+*.sqlite3
+*.faiss
+*.index
+*vector*index*
+
+# Notebooks y archivos temporales
+.ipynb_checkpoints/
+*.tmp
+*.swp
+*.swo
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+Desktop.ini
