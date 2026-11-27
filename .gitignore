@@ -52,3 +52,10 @@ logs/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Documentos originales reerenciados en knowledge
+
+
+# Datos generados durante la ejecución
+data/runtime/*
+!data/runtime/.gitkeep
