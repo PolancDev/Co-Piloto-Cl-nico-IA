@@ -1,11 +1,10 @@
-"""Fixtures de sesiones sintéticas para las pruebas del proyecto.
+"""Sesiones sintéticas para las pruebas del proyecto.
 
 Todos los datos de este módulo son ficticios y no representan a pacientes reales.
 """
 
 from copy import deepcopy
 from typing import Any
-
 
 _VALID_SESSION: dict[str, Any] = {
     "tenant_id": "TENANT-DEMO",

@@ -16,10 +16,13 @@ desarrollo.
 
 ### knowledge/
 
-Contiene el inventario de documentos autorizados que podrá utilizar
-el sistema RAG.
+Contiene el inventario de documentos que el sistema RAG podría utilizar.
+La ingesta debe respetar `allowed_for_indexing`; los documentos externos
+con permisos pendientes deben permanecer deshabilitados.
 
 - `manifest.example.yaml`: descripción de las fuentes de conocimiento.
+- `knowledge/synthetic_studies/`: documentos ficticios originales para
+  probar búsqueda y citas; no son evidencia ni orientación clínica.
 
 Los documentos originales pueden almacenarse fuera del repositorio
 si sus licencias no permiten su distribución.

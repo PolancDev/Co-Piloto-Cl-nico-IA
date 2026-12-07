@@ -1,0 +1,35 @@
+{
+  "version": "1",
+  "documents": [
+    {
+      "source_id": "SYN-PSY-ANX-001",
+      "title": "Estudio ficticio de prueba: preocupación ante evaluaciones",
+      "path": "synthetic_studies/ansiedad_evaluacion_test.md",
+      "version": "0.1.0",
+      "license": "Material original sintético del proyecto; autorizado para uso de pruebas",
+      "owner": "Proyecto Co-Piloto Clínico de IA",
+      "sha256": "4bad706bd077471be70c1edd5c901f439345ff112c53415cc1c09f5b24ee8c7c",
+      "allowed_for_indexing": true
+    },
+    {
+      "source_id": "SYN-PSY-DEP-001",
+      "title": "Estudio ficticio de prueba: registro de actividades y estado de ánimo",
+      "path": "synthetic_studies/depresion_actividades_test.md",
+      "version": "0.1.0",
+      "license": "Material original sintético del proyecto; autorizado para uso de pruebas",
+      "owner": "Proyecto Co-Piloto Clínico de IA",
+      "sha256": "94db154d2ed44b904f82c143c2037a6e307d86d57f48b284bef43937060a7d18",
+      "allowed_for_indexing": true
+    },
+    {
+      "source_id": "SYN-PSY-WRK-001",
+      "title": "Estudio ficticio de prueba: carga laboral y pausas planificadas",
+      "path": "synthetic_studies/estres_laboral_test.md",
+      "version": "0.1.0",
+      "license": "Material original sintético del proyecto; autorizado para uso de pruebas",
+      "owner": "Proyecto Co-Piloto Clínico de IA",
+      "sha256": "f43e9d848528c98c3931db3c4d9d5e8ee82612d611f23de460e841950d6c424a",
+      "allowed_for_indexing": true
+    }
+  ]
+}

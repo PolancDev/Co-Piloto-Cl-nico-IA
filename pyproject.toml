@@ -8,8 +8,12 @@ authors = [
 ]
 requires-python = ">=3.14"
 dependencies = [
+    "chromadb",
+    "numpy",
     "pydantic",
     "pydantic-settings",
+    "pyyaml",
+    "sentence-transformers",
 ]
 
 [project.scripts]
@@ -26,6 +30,7 @@ dev = [
     "pytest",
     "pytest-cov",
     "ruff",
+    "types-pyyaml",
 ]
 
 [tool.pytest.ini_options]
@@ -35,4 +40,10 @@ addopts = "-q"
 [tool.ruff]
 line-length = 100
 
-
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+extraPaths = [
+  "src",
+  "src/copiloto_clinico_ia/ai/rag"
+]

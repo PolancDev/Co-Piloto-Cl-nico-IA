@@ -1,2 +1,61 @@
 version: "1.0"
-documents: []
+documents:
+  - source_id: GPC-641-ANSIEDAD
+    title: "Tratamiento del Trastorno de Ansiedad Generalizada en Atención Primaria"
+    path: "../private_knowledge/gpc_641_ansiedad_sescs_compl.pdf"
+    source_url: "https://portal.guiasalud.es/gpc/tratamiento-trastorno-ansiedad-generalizada-atencion-primaria/"
+    version: "2024-11-28"
+    license: "CC BY-NC-ND 3.0; verificar licencia del PDF y contenido de terceros"
+    sha256: "33e717197138c5ffcc3b5de34c9248e3998083349ffff2922274b18621c0a1e1"
+    allowed_for_indexing: false
+    permission_status: "pending_review"
+
+  - source_id: GPC-534-DEPRESION
+    title: "Manejo de la Depresión en el Adulto"
+    path: "../private_knowledge/gpc_534_depresion_adulto_avaliat_compl-1.pdf"
+    source_url: "https://portal.guiasalud.es/egpc/depresion-adulto-definicion/"
+    version: "por_verificar_en_el_PDF"
+    license: "CC BY-NC-ND 3.0; verificar licencia del PDF y contenido de terceros"
+    sha256: "e359d63d38ef724b25b30790498dc439517fc058c310769594d95655f596b29f"
+    allowed_for_indexing: false
+    permission_status: "pending_review"
+
+  - source_id: GPC-481-CONDUCTA-SUICIDA
+    title: "Prevención y Tratamiento de la Conducta Suicida"
+    path: "../private_knowledge/gpc_481_conducta_suicida_avaliat_compl.pdf"
+    source_url: "https://portal.guiasalud.es/gpc/conducta-suicida/"
+    version: "revision-2020-09"
+    license: "CC BY-NC-ND 3.0; verificar licencia del PDF y contenido de terceros"
+    sha256: "028a9eb2495b4e98065f2cfdae5d989b307f98a5ba32e198af638bd0164fb9d7"
+    allowed_for_indexing: false
+    permission_status: "pending_review"
+
+  - source_id: SYN-PSY-ANX-001
+    title: "Estudio ficticio de prueba: preocupación ante evaluaciones"
+    path: "synthetic_studies/ansiedad_evaluacion_test.pdf"
+    version: "0.1.0"
+    language: "es"
+    license: "Material original sintético del proyecto; autorizado para uso de pruebas"
+    sha256: "4bad706bd077471be70c1edd5c901f439345ff112c53415cc1c09f5b24ee8c7c"
+    allowed_for_indexing: true
+    permission_status: "project_owned_test_content"
+
+  - source_id: SYN-PSY-DEP-001
+    title: "Estudio ficticio de prueba: registro de actividades y estado de ánimo"
+    path: "synthetic_studies/depresion_actividades_test.pdf"
+    version: "0.1.0"
+    language: "es"
+    license: "Material original sintético del proyecto; autorizado para uso de pruebas"
+    sha256: "94db154d2ed44b904f82c143c2037a6e307d86d57f48b284bef43937060a7d18"
+    allowed_for_indexing: true
+    permission_status: "project_owned_test_content"
+
+  - source_id: SYN-PSY-WRK-001
+    title: "Estudio ficticio de prueba: carga laboral y pausas planificadas"
+    path: "synthetic_studies/estres_laboral_test.pdf"
+    version: "0.1.0"
+    language: "es"
+    license: "Material original sintético del proyecto; autorizado para uso de pruebas"
+    sha256: "f43e9d848528c98c3931db3c4d9d5e8ee82612d611f23de460e841950d6c424a"
+    allowed_for_indexing: true
+    permission_status: "project_owned_test_content"

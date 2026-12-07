@@ -31,6 +31,7 @@ dist/
 # Datos y resultados locales; no ignorar fixtures sintéticos por defecto
 data/local/
 data/private/
+data/private_knowledge/
 data/runtime/
 exports/
 logs/
@@ -59,3 +60,13 @@ Desktop.ini
 # Datos generados durante la ejecución
 data/runtime/*
 !data/runtime/.gitkeep
+
+# Archivos de configuración de IDEs y editores
+.vscode/
+.opencode/
+
+# Archivos de documentos
+documentos/
+
+# Archivos de prueba
+/test_chroma_store/
