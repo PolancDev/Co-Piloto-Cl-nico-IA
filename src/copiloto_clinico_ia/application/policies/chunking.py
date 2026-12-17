@@ -3,33 +3,8 @@
 ## ubicarlos, como página y sección.                                  ##
 ########################################################################
 import re
-from dataclasses import asdict, dataclass
-from typing import Any
 
-
-@dataclass
-class Document:
-    """Representa el documento de entrada antes de ser fragmentado."""
-    source_id: str
-    title: str
-    content: str
-    # Opcional: si ya tienes el texto dividido por páginas (ej. extraído de PyMuPDF/pdfplumber)
-    pages: dict[int, str] | None = None
-
-
-@dataclass
-class Chunk:
-    """Unidad recuperable con sus metadatos asociados."""
-    chunk_id: str
-    source_id: str
-    text: str
-    section: str
-    page: int
-    chunk_index: int
-
-    def to_dict(self) -> dict[str, Any]:
-        """Útil si luego necesitas serializarlo a JSON o pasarlo a ChromaDB."""
-        return asdict(self)
+from copiloto_clinico_ia.domain.entities.knowledge import Chunk, Document
 
 
 class TextChunker:
@@ -45,7 +20,7 @@ class TextChunker:
             raise ValueError("El 'chunk_overlap' no puede ser negativo.")
         if chunk_overlap >= chunk_size:
             raise ValueError("El 'chunk_overlap' debe ser estrictamente menor que el 'chunk_size'.")
-        
+
         self.chunk_size = chunk_size
         self.chunk_overlap = chunk_overlap
         # Expresión regular para detectar encabezados tipo "3.2 Título" o "## 3.2 Título"
@@ -85,7 +60,7 @@ class TextChunker:
                     text=fragment.strip(),
                     section=current_section,
                     page=page_num,
-                    chunk_index=global_chunk_index
+                    chunk_index=global_chunk_index,
                 )
                 chunks.append(chunk)
                 global_chunk_index += 1
@@ -114,7 +89,7 @@ class TextChunker:
                 # Buscamos el último salto de línea o espacio dentro de la ventana
                 last_newline = text.rfind('\n', start, end)
                 last_space = text.rfind(' ', start, end)
-                
+
                 cut_point = max(last_newline, last_space)
                 # Solo ajustamos si el punto de corte está en la segunda mitad de la ventana
                 if cut_point > start + (self.chunk_size // 2):
@@ -151,29 +126,3 @@ class TextChunker:
             # Devuelve la última sección detectada en ese bloque
             return matches[-1]
         return None
-
-
-# =====================================================================
-# EJEMPLO DE USO Y PRUEBA DE EXPERIMENTACIÓN
-# =====================================================================
-if __name__ == "__main__":
-    # 1. Simulamos un documento de entrada
-    doc_ejemplo = Document(
-        source_id="GUIDE-001",
-        title="Guía didáctica autorizada",
-        content="",  # Vacío porque usamos el diccionario 'pages' abajo
-        pages={
-            4: "3.1 Introducción al sistema\nEl sistema RAG permite consultar documentación técnica de forma precisa.",
-            5: "3.2 Arquitectura de recuperación\nEl proceso de chunking divide los textos largos en fragmentos manejables. "
-               "Es fundamental evaluar distintos tamaños de ventana (300, 600, 1000) y solapamientos (0, 50, 100) "
-               "para optimizar la recuperación semántica sin perder contexto relevante entre párrafos."
-        }
-    )
-
-    # 2. Probamos fragmentos de 150 caracteres con 30 de solapamiento
-    print("--- EXPERIMENTO: size=150, overlap=30 ---")
-    chunker = TextChunker(chunk_size=150, chunk_overlap=30)
-    resultados = chunker.chunk_document(doc_ejemplo)
-
-    for c in resultados:
-        print(c)

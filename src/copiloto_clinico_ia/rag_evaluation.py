@@ -12,9 +12,9 @@ from pathlib import Path
 from typing import Protocol, cast
 
 from copiloto_clinico_ia import rag_bench
-from copiloto_clinico_ia.ai.rag.chunking import TextChunker
-from copiloto_clinico_ia.ai.rag.filters import build_knowledge_filter
 from copiloto_clinico_ia.application.dto.retrieval import RetrievalResult
+from copiloto_clinico_ia.application.policies.chunking import TextChunker
+from copiloto_clinico_ia.application.policies.retrieval_filters import build_knowledge_filter
 from copiloto_clinico_ia.domain.value_objects.retrieval_filter import RetrievalFilter
 
 DATASET_PATH = rag_bench.REPO_ROOT / "data/evaluation/document_retrieval.v1.json"

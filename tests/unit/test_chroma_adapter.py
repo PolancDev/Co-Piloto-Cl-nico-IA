@@ -63,7 +63,7 @@ class FakeClient:
         return self.collection
 
 
-def test_chroma_adapter_maps_logical_collections_and_upserts_only() -> None:
+def test_chroma_adapter_maps_knowledge_collection_and_upserts_only() -> None:
     client = FakeClient()
     settings = Settings(
         _env_file=None,
@@ -80,11 +80,10 @@ def test_chroma_adapter_maps_logical_collections_and_upserts_only() -> None:
         )
     ]
 
-    adapter.upsert("knowledge_base", records)
-    adapter.upsert("patient_memory", records)
+    adapter.upsert(records)
 
-    assert client.requested_names == ["kb_physical", "memory_physical"]
-    assert len(client.collection.calls) == 2
+    assert client.requested_names == ["kb_physical"]
+    assert len(client.collection.calls) == 1
     assert client.collection.calls[0] == {
         "ids": ["SYN-001-0001"],
         "documents": ["Texto sintético"],
@@ -97,7 +96,7 @@ def test_chroma_adapter_skips_empty_upsert() -> None:
     client = FakeClient()
     adapter = ChromaVectorStore(Settings(_env_file=None), client=client)  # type: ignore[arg-type]
 
-    adapter.upsert("knowledge_base", [])
+    adapter.upsert([])
 
     assert client.requested_names == []
     assert client.collection.calls == []

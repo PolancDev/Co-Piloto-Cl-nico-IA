@@ -3,8 +3,8 @@ from typing import Any
 
 import pytest
 
-from copiloto_clinico_ia.ai.rag.retriever import RETRIEVAL_VERSION, VectorRetriever
 from copiloto_clinico_ia.application.ports.vector_store import MetadataValue, VectorMatch
+from copiloto_clinico_ia.application.services.retrieval import RETRIEVAL_VERSION, VectorRetriever
 from copiloto_clinico_ia.domain.value_objects.retrieval_filter import RetrievalFilter
 
 

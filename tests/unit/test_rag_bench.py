@@ -7,14 +7,16 @@ from typing import ClassVar
 import pytest
 
 from copiloto_clinico_ia import rag_bench
-from copiloto_clinico_ia.ai.rag.ingestion import ManifestValidationError, UnauthorizedSourceError
 from copiloto_clinico_ia.application.ports.vector_store import (
-    VectorCollection,
     VectorMatch,
     VectorRecord,
 )
 from copiloto_clinico_ia.cli.rag import _index_dir
 from copiloto_clinico_ia.domain.value_objects.retrieval_filter import RetrievalFilter
+from copiloto_clinico_ia.domain.value_objects.source_manifest import (
+    ManifestValidationError,
+    UnauthorizedSourceError,
+)
 from copiloto_clinico_ia.settings import Settings
 
 
@@ -39,8 +41,7 @@ class FakeStore:
     def __init__(self, settings: Settings) -> None:
         type(self).settings = settings
 
-    def upsert(self, collection: VectorCollection, records: Sequence[VectorRecord]) -> None:
-        assert collection == "knowledge_base"
+    def upsert(self, records: Sequence[VectorRecord]) -> None:
         type(self).writes += 1
         if self.writes == self.fail_at:
             raise RuntimeError("fallo sintético")

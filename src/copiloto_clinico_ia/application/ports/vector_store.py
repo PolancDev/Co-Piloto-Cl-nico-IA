@@ -29,14 +29,18 @@ class VectorMatch:
 
 
 class VectorStoreWriter(Protocol):
-    """Puerto de escritura del almacén vectorial; la búsqueda usa otro puerto."""
+    """Puerto de escritura documental del almacén vectorial, siempre en `knowledge_base`.
+
+    No acepta colección: el writer documental no puede escribir en
+    `patient_memory`. La búsqueda usa `VectorStoreReader` y la memoria del
+    paciente se escribe exclusivamente mediante `PatientMemoryWriter`.
+    """
 
     def upsert(
         self,
-        collection: VectorCollection,
         records: Sequence[VectorRecord],
     ) -> None:
-        """Inserta o reemplaza registros por su ID estable en la colección lógica indicada."""
+        """Inserta o reemplaza registros documentales por su ID estable en `knowledge_base`."""
 
 
 class VectorStoreReader(Protocol):

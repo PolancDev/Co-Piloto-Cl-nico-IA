@@ -1,6 +1,7 @@
 import pytest
 
-from copiloto_clinico_ia.ai.rag.chunking import Chunk, Document, TextChunker
+from copiloto_clinico_ia.application.policies.chunking import TextChunker
+from copiloto_clinico_ia.domain.entities.knowledge import Chunk, Document
 
 
 @pytest.mark.parametrize(

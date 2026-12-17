@@ -16,6 +16,7 @@ def build_knowledge_filter(
         source_version=source_version,
     )
 
+
 def build_patient_memory_filter(
     *,
     tenant_id: str,

@@ -2,10 +2,10 @@
 
 - This is a Python 3.14 workspace managed with `uv`; install/sync with `uv sync --dev` and run project commands via `uv run`.
 - Only synthetic or explicitly authorized, anonymized exercise data belongs in Git. Never add real patient data, secrets, or protected documents; `data/private_knowledge/` is intentionally ignored.
-- RAG code is under `src/copiloto_clinico_ia/ai/rag/`, but the installed CLI (`copiloto-clinico-ia`) is currently only a greeting stub in `src/copiloto_clinico_ia/__init__.py`; the RAG modules are not wired into it.
+- RAG code is split across `src/copiloto_clinico_ia/domain/` (document entities and manifest value objects), `src/copiloto_clinico_ia/application/` (chunking, filters, citations, ingestion use case and retrieval service), and `src/copiloto_clinico_ia/infrastructure/` (embeddings adapter, YAML manifest loader and SHA-256 hasher); there is no separate `ai/` layer. The installed CLI (`copiloto-clinico-ia`) is currently only a greeting stub in `src/copiloto_clinico_ia/__init__.py`; the RAG modules are not wired into it.
 - Ingestion must reject manifests with `allowed_for_indexing: false` and verify the source SHA-256 before indexing; do not bypass these checks for real ingestion.
 - Run tests with `uv run pytest`; focus a test file with e.g. `uv run pytest tests/unit/test_chunking.py`. RAG unit tests use fake embeddings and a mocked Chroma client, so they do not require a model download or database service.
-- Current test blocker: full `uv run pytest` fails collecting `tests/unit/test_ingestion.py` because `ingestion.py` imports `chunking` as a top-level module. `uv run pytest tests/unit/test_chunking.py` passes; fix the package import before expecting the full suite to pass.
+- The full test suite is currently green with `uv run pytest`; keep it green.
 - Other configured checks: `uv run ruff check .` and `uv run mypy src`.
 
 ## Documentation & source of truth

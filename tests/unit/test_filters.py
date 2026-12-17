@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from copiloto_clinico_ia.ai.rag.filters import (
+from copiloto_clinico_ia.application.policies.retrieval_filters import (
     build_knowledge_filter,
     build_patient_memory_filter,
 )

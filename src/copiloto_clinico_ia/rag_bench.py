@@ -5,18 +5,24 @@ import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from copiloto_clinico_ia.ai.models.sentence_transformer import SentenceTransformerProvider
-from copiloto_clinico_ia.ai.rag.chunking import Document, TextChunker
-from copiloto_clinico_ia.ai.rag.citations import build_citations
-from copiloto_clinico_ia.ai.rag.filters import build_knowledge_filter
-from copiloto_clinico_ia.ai.rag.ingestion import (
+from copiloto_clinico_ia.application.policies.chunking import TextChunker
+from copiloto_clinico_ia.application.policies.citations import build_citations
+from copiloto_clinico_ia.application.policies.retrieval_filters import build_knowledge_filter
+from copiloto_clinico_ia.application.policies.source_manifests import validate_manifest
+from copiloto_clinico_ia.application.services.retrieval import RETRIEVAL_VERSION, VectorRetriever
+from copiloto_clinico_ia.application.use_cases.ingest_document import VectorIngestionPipeline
+from copiloto_clinico_ia.domain.entities.knowledge import Document
+from copiloto_clinico_ia.domain.value_objects.source_manifest import (
     Manifest,
     ManifestValidationError,
-    VectorIngestionPipeline,
-    compute_sha256,
-    validate_manifest,
 )
-from copiloto_clinico_ia.ai.rag.retriever import RETRIEVAL_VERSION, VectorRetriever
+from copiloto_clinico_ia.infrastructure.embeddings.sentence_transformer import (
+    SentenceTransformerProvider,
+)
+from copiloto_clinico_ia.infrastructure.knowledge.source_loader import (
+    Sha256FileHasher,
+    compute_sha256,
+)
 from copiloto_clinico_ia.infrastructure.persistence.vector.chroma import ChromaVectorStore
 from copiloto_clinico_ia.settings import Settings
 
@@ -76,7 +82,7 @@ def preflight(manifest_path: Path = MANIFEST_PATH) -> tuple[str, list[Source]]:
             raise ManifestValidationError("Identidad o autoría de fuente inválida.")
         if path in seen_paths or manifest.source_id in seen_ids:
             raise ManifestValidationError("Fuente duplicada.")
-        validate_manifest(manifest, source_file_path=path)
+        validate_manifest(manifest, hasher=Sha256FileHasher(), source_file_path=path)
         content_bytes = path.read_bytes()
         if hashlib.sha256(content_bytes).hexdigest() != manifest.sha256:
             raise ManifestValidationError("La fuente cambió durante la validación.")
@@ -113,6 +119,7 @@ def index(*, index_dir: Path, manifest_path: Path = MANIFEST_PATH) -> dict[str, 
         embedding_provider=embeddings,
         vector_writer=store,
         chunker=TextChunker(chunk_size=600, chunk_overlap=100),
+        hasher=Sha256FileHasher(),
     )
     counts: dict[str, int] = {}
     for source in sources:

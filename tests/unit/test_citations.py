@@ -2,8 +2,9 @@ from dataclasses import FrozenInstanceError, asdict
 
 import pytest
 
-from copiloto_clinico_ia.ai.rag.citations import Citation, build_citations
+from copiloto_clinico_ia.application.dto.citations import Citation
 from copiloto_clinico_ia.application.dto.retrieval import RetrievalResult, RetrievedChunk
+from copiloto_clinico_ia.application.policies.citations import build_citations
 
 
 def knowledge_chunk(**overrides: object) -> RetrievedChunk:

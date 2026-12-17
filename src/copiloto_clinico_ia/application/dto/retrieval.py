@@ -1,7 +1,9 @@
+from dataclasses import dataclass
 from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from copiloto_clinico_ia.application.dto.citations import Citation
 from copiloto_clinico_ia.application.ports.vector_store import VectorCollection
 
 
@@ -118,3 +120,11 @@ class RetrievalResult(BaseModel):
         if any(chunk.collection != self.collection for chunk in self.chunks):
             raise ValueError("Todos los chunks deben pertenecer a collection.")
         return self
+
+
+@dataclass(frozen=True)
+class RetrieveKnowledgeResult:
+    """Resultado de una consulta de conocimiento con sus citas documentales."""
+
+    result: RetrievalResult
+    citations: tuple[Citation, ...]

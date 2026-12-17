@@ -3,7 +3,9 @@ from collections.abc import Sequence
 import numpy as np
 from pytest import approx
 
-from copiloto_clinico_ia.ai.models.sentence_transformer import SentenceTransformerProvider
+from copiloto_clinico_ia.infrastructure.embeddings.sentence_transformer import (
+    SentenceTransformerProvider,
+)
 from copiloto_clinico_ia.settings import Settings
 
 

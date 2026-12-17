@@ -13,6 +13,14 @@ Contiene sesiones completamente ficticias utilizadas durante el
 desarrollo.
 
 - `dataset.example.jsonl`: conjunto de pacientes y sesiones ficticias.
+- `manifest.json`: manifiesto del dataset con `dataset_version`, `change_note`,
+  `synthetic: true` y la lista de `files`. Cada cambio del dataset debe
+  actualizar la versión o la nota de cambio.
+
+Regla de identificadores: `session_id` debe usar el formato
+`<tenant_id>:<identificador_opaco>`, por ejemplo
+`TEN-DEMO-01:SES-PAC001-001`. El prefijo debe coincidir con `tenant_id`; el
+identificador opaco no puede contener `:`.
 
 ### knowledge/
 
@@ -39,6 +47,18 @@ Contiene casos de evaluación con resultados esperados.
 Contiene archivos generados al ejecutar la aplicación.
 
 Esta carpeta está ignorada por Git.
+
+## Revisión humana antes de release
+
+Antes de publicar o etiquetar una versión, comprobar manualmente:
+
+- [ ] Origen sintético declarado en el manifiesto y en la documentación.
+- [ ] Sin PII: correos, teléfonos, DNI ni NIE en textos ni topics.
+- [ ] Contrato canónico de 10 campos por sesión.
+- [ ] `session_id` únicos con formato `<tenant_id>:<identificador_opaco>` y
+  fechas ISO `YYYY-MM-DD`.
+- [ ] Manifiesto con `dataset_version` y `change_note`.
+- [ ] Revisión manual del diff del dataset y del golden antes de release.
 
 ## Reglas
 

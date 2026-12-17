@@ -64,6 +64,13 @@ uv run mypy src
 - [Arquitectura del workspace](docs/architecture.md)
 - [ADR 0001: uso de Python con uv](docs/adrs/0001-python-uv.md)
 - [ADR 0002: puertos RAG y estrategia de embeddings](docs/adrs/0002-rag-ports-and-embedding-strategy.md)
+- [ADR 0003: esquema longitudinal inicial](docs/adrs/0003-esquema-longitudinal-inicial.md)
+- [ADR 0004: informe SOAP versionado y auditoría funcional](docs/adrs/0004-soap-report-y-auditoria.md)
+- [ADR 0005: escritura endurecida de patient_memory](docs/adrs/0005-escritura-endurecida-patient-memory.md)
+- [ADR 0006: formato canónico de session_id](docs/adrs/0006-formato-canonico-session-id.md)
+- [ADR 0007: composición del runtime y puerto de recuperación documental](docs/adrs/0007-composicion-runtime-y-puerto-recuperacion.md)
+- [Estado frente a la Guía de Desarrollo paso a paso](docs/estado-frente-a-la-guia.md)
+- [Análisis del código actual: componentes y flujos](docs/analisis-codigo-actual.md)
 
 ## RAG: componentes disponibles
 
@@ -74,12 +81,22 @@ uv run mypy src
   predeterminado de `top_k` se configura en `Settings` y es 5.
 - **Aislamiento:** el adaptador Chroma separa `knowledge_base` de `patient_memory`.
   La lectura de memoria requiere `tenant_id` y `patient_id` juntos y está probada
-  con datos sintéticos. La ingesta de memoria y el flujo de autorización de
-  usuarios todavía no están conectados.
+  con datos sintéticos. La escritura de `patient_memory` usa un puerto dedicado
+  con ámbito y procedencia tipados, metadatos cerrados, comprobación de colisiones
+  de ID y colección preexistente. La ingesta documental no puede escribir memoria
+  del paciente. El flujo de autorización y aprobación humana todavía no está
+  conectado.
 - **Citas:** `build_citations()` devuelve referencias documentales únicas en
   orden de recuperación, identificadas por fuente, versión y fragmento. La
   página es la registrada en el índice; puede ser un valor por defecto. Todavía
   no hay extracción paginada de PDF ni enlaces al fragmento.
+- **Runtime y composición:** `composition.build_runtime()` cablea un único
+  `SentenceTransformerProvider`, `ChromaVectorStore`, `VectorRetriever` y el
+  caso de uso `RetrieveKnowledge` a partir de `Settings` (ADR 0007).
+  `RetrieveKnowledge` construye internamente el filtro `knowledge_base` y
+  devuelve `RetrieveKnowledgeResult` con el resultado y sus citas. `rag_bench` y
+  `rag_evaluation` siguen siendo el banco de evaluación, no la vía de acceso del
+  runtime.
 
 ### Banco local sintético
 
@@ -148,13 +165,32 @@ de cada commit y documentarse su procedencia y método de generación.
 
 ## Roadmap
 
-- **Fase 0 — Inicialización:** completada. Entorno, estructura del repositorio
+El estado detallado frente a los gates de la Guía de Desarrollo está en
+[Estado frente a la Guía de Desarrollo paso a paso](docs/estado-frente-a-la-guia.md).
+
+- **Fase 0 — Proyecto:** completada. Entorno, estructura del repositorio
   y límites de uso documentados.
-- **Fase 1 — Base reproducible:** completada. Fixtures sintéticos y comprobaciones
-  de pruebas, estilo y tipos.
-- **Fase 2 — RAG documental:** componentes implementados y cubiertos por pruebas
-  unitarias y de integración; baseline documental sintético v1 medido. Su cobertura
-  es pequeña y no permite extrapolar a corpus reales.
+- **Fase 1 — Datos sintéticos:** completada. Dataset ficticio, manifiesto
+  `data/synthetic/manifest.json` y fixtures alineados con los identificadores
+  canónicos; pruebas automáticas de contrato y PII en
+  `tests/unit/test_synthetic_dataset_contract.py` (ADR 0006).
+- **Fase 2 — Primer RAG:** completada. Componentes implementados y cubiertos por
+  pruebas unitarias y de integración; baseline documental sintético v1 medido.
+  Su cobertura es pequeña y no permite extrapolar a corpus reales.
+- **Fase 3 — Memoria longitudinal:** completada. Esquema SQLite con
+  `tenant`, `professional`, `patient`, `session`, `soap_report` y `audit_event`;
+  repositorios SQLAlchemy, UnitOfWork SQL con repositorios de sesiones, informes
+  SOAP y auditoría sobre la misma transacción; aislamiento de lectura y escritura
+  endurecida de `patient_memory` mediante `PatientMemoryWriter`. La prueba
+  `tests/integration/test_session_id_traceability.py` demuestra el enlace del
+  mismo `session_id` canónico entre SQL, metadatos vectoriales y auditoría, con
+  consultas aisladas por tenant y paciente. Los casos de uso concretos se
+  introducen en el puente a la fase 4 (retrieval) y en la fase 8 (producto).
+- **Fase 4 — LangGraph:** no iniciada. El puente de runtime ya existe:
+  `composition.build_runtime()` cablea `RetrieveKnowledge`, `VectorRetriever` y
+  los adaptadores de embeddings y Chroma sin depender de `rag_bench` (ADR 0007).
+  Falta la ingestión administrativa mínima y disponer de un índice en runtime
+  antes de cerrar la fase 4 con el retriever real.
 
 Queda ampliar y revisar independientemente el conjunto de evaluación y las fuentes.
 El [dataset de ejemplo](data/evaluation/golden_dataset.example.jsonl) está orientado

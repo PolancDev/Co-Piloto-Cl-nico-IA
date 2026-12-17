@@ -8,12 +8,14 @@ authors = [
 ]
 requires-python = ">=3.14"
 dependencies = [
+    "alembic>=1.20.1",
     "chromadb",
     "numpy",
     "pydantic",
     "pydantic-settings",
     "pyyaml",
     "sentence-transformers",
+    "sqlalchemy>=2.0,<2.1",
 ]
 
 [project.scripts]
@@ -44,6 +46,5 @@ line-length = 100
 venvPath = "."
 venv = ".venv"
 extraPaths = [
-  "src",
-  "src/copiloto_clinico_ia/ai/rag"
+  "src"
 ]

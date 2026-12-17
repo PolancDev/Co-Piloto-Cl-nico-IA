@@ -4,18 +4,34 @@ from pathlib import Path
 import pytest
 import yaml
 
-from copiloto_clinico_ia.ai.rag.chunking import Chunk, Document, TextChunker
-from copiloto_clinico_ia.ai.rag.ingestion import (
+from copiloto_clinico_ia.application.policies.chunking import TextChunker
+from copiloto_clinico_ia.application.policies.source_manifests import validate_manifest
+from copiloto_clinico_ia.application.ports.vector_store import VectorRecord
+from copiloto_clinico_ia.application.use_cases.ingest_document import VectorIngestionPipeline
+from copiloto_clinico_ia.domain.entities.knowledge import Chunk, Document
+from copiloto_clinico_ia.domain.value_objects.source_manifest import (
     Manifest,
     ManifestValidationError,
     UnauthorizedSourceError,
-    VectorIngestionPipeline,
-    compute_sha256,
-    validate_manifest,
 )
-from copiloto_clinico_ia.application.ports.vector_store import VectorCollection, VectorRecord
+from copiloto_clinico_ia.infrastructure.knowledge.source_loader import (
+    compute_sha256,
+    load_manifest_from_yaml,
+)
 
 VALID_SHA256 = "a" * 64
+
+
+class FakeHasher:
+    """Verificador SHA-256 determinista para pruebas sin leer archivos."""
+
+    def __init__(self, digest: str = "b" * 64) -> None:
+        self.digest = digest
+        self.paths: list[str | Path] = []
+
+    def compute_sha256(self, file_path: str | Path) -> str:
+        self.paths.append(file_path)
+        return self.digest
 
 
 def make_manifest(**overrides: object) -> Manifest:
@@ -50,14 +66,13 @@ class FakeEmbeddingProvider:
 
 class FakeVectorWriter:
     def __init__(self) -> None:
-        self.upsert_calls: list[tuple[VectorCollection, list[VectorRecord]]] = []
+        self.upsert_calls: list[list[VectorRecord]] = []
 
     def upsert(
         self,
-        collection: VectorCollection,
         records: Sequence[VectorRecord],
     ) -> None:
-        self.upsert_calls.append((collection, list(records)))
+        self.upsert_calls.append(list(records))
 
 
 def make_pipeline(
@@ -70,6 +85,7 @@ def make_pipeline(
         embedding_provider=embedding_provider,
         vector_writer=vector_writer,
         chunker=TextChunker(chunk_size=100, chunk_overlap=10),
+        hasher=FakeHasher(),
     )
     return pipeline, embedding_provider, vector_writer
 
@@ -103,7 +119,7 @@ def test_manifest_from_yaml_loads_selected_document(tmp_path: Path) -> None:
         encoding="utf-8",
     )
 
-    manifest = Manifest.from_yaml(manifest_path, source_id="SYN-TEST-001")
+    manifest = load_manifest_from_yaml(manifest_path, source_id="SYN-TEST-001")
 
     assert manifest.source_id == "SYN-TEST-001"
     assert manifest.version == "1.0"
@@ -125,7 +141,7 @@ def test_manifest_from_yaml_requires_source_id_for_multiple_documents(tmp_path: 
     )
 
     with pytest.raises(ManifestValidationError, match="indica 'source_id'"):
-        Manifest.from_yaml(manifest_path)
+        load_manifest_from_yaml(manifest_path)
 
 
 @pytest.mark.parametrize("sha256", ["", "abc123", "g" * 64])
@@ -155,12 +171,27 @@ def test_validate_manifest_rejects_missing_file_when_hash_verification_is_enable
         validate_manifest(make_manifest(), verify_hash=True)
 
 
+def test_validate_manifest_rejects_missing_hasher_when_hash_verification_is_enabled(
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "source.txt"
+    source.write_text("contenido sintético", encoding="utf-8")
+
+    with pytest.raises(ManifestValidationError, match="hasher"):
+        validate_manifest(make_manifest(), source_file_path=source, verify_hash=True)
+
+
 def test_validate_manifest_rejects_hash_mismatch(tmp_path: Path) -> None:
     source = tmp_path / "source.txt"
     source.write_text("otro contenido", encoding="utf-8")
 
     with pytest.raises(ManifestValidationError, match="no coincide"):
-        validate_manifest(make_manifest(), source_file_path=source, verify_hash=True)
+        validate_manifest(
+            make_manifest(),
+            hasher=FakeHasher(),
+            source_file_path=source,
+            verify_hash=True,
+        )
 
 
 def test_unauthorized_manifest_is_rejected_before_embedding_or_upsert() -> None:
@@ -215,8 +246,7 @@ def test_pipeline_chunks_embeds_and_upserts_with_source_version_metadata() -> No
     assert result.chunks_indexed == 1
     assert embedder.calls == [["3.2 Ansiedad evaluativa\nTexto sintetico breve."]]
     assert len(writer.upsert_calls) == 1
-    collection, records = writer.upsert_calls[0]
-    assert collection == "knowledge_base"
+    records = writer.upsert_calls[0]
     assert len(records) == 1
     record = records[0]
     assert record.record_id == "SYN-TEST-001-0001"

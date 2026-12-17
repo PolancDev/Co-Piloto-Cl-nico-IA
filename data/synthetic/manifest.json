@@ -1,0 +1,6 @@
+{
+  "dataset_version": "0.1.0",
+  "change_note": "Versión inicial de ejemplo: 2 pacientes ficticios con 3 sesiones cada uno.",
+  "synthetic": true,
+  "files": ["dataset.example.jsonl"]
+}
